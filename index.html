@@ -443,19 +443,19 @@
 
         <div class="h-20 no-print"></div>
 
-    </div> <div class="sticky-actions no-print">
-        <div class="max-w-xl mx-auto flex flex-col space-y-3">
-            <div id="stickyActionsInner" class="max-w-xl mx-auto flex flex-col space-y-3">
-                <button onclick="nuovoIntervento()" class="flex-1 bg-sky-500 hover:bg-sky-600 text-white font-bold py-3 px-2 rounded-lg shadow-md transition duration-150 text-sm">
+    <div class="sticky-actions no-print">
+        <div id="stickyActionsInner" class="max-w-xl mx-auto">
+            <div id="action-buttons" class="flex flex-row items-stretch space-x-2 w-full">
+                <button onclick="nuovoIntervento()" class="flex-1 min-w-0 bg-sky-500 hover:bg-sky-600 text-white font-bold py-3 px-2 rounded-lg shadow-md transition duration-150 text-sm">
                     Nuovo
                 </button>
-                <button onclick="gestisciAzionePulsante()" id="btnSalva" class="flex-1 bg-green-600 hover:bg-green-700 text-white font-bold py-3 px-2 rounded-lg shadow-md transition duration-150 text-sm">
+                <button onclick="gestisciAzionePulsante()" id="btnSalva" class="flex-1 min-w-0 bg-green-600 hover:bg-green-700 text-white font-bold py-3 px-2 rounded-lg shadow-md transition duration-150 text-sm">
                     Salva
                 </button>
-                <button onclick="stampaRiepilogo()" id="btnStampa" class="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-2 rounded-lg shadow-md transition duration-150 text-sm">
+                <button onclick="stampaRiepilogo()" id="btnStampa" class="flex-1 min-w-0 bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-2 rounded-lg shadow-md transition duration-150 text-sm">
                     Stampa
                 </button>
-                <button id="btnInviaReport" onclick="inviaReport()" class="flex-1 bg-yellow-600 hover:bg-yellow-700 text-white font-bold py-3 px-2 rounded-lg shadow-md transition duration-150 text-sm">
+                <button id="btnInviaReport" onclick="inviaReport()" class="flex-1 min-w-0 bg-yellow-600 hover:bg-yellow-700 text-white font-bold py-3 px-2 rounded-lg shadow-md transition duration-150 text-sm">
                     Email
                 </button>
             </div>
