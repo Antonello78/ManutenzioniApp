@@ -1042,13 +1042,14 @@ function calcolaManodopera() {
     const flagUrgenza = document.getElementById('flagUrgenza').checked;
     const flagProsieguo = document.getElementById('flagProsieguo') ? document.getElementById('flagProsieguo').checked : false;
     const flagContratto = document.getElementById('flagContratto') ? document.getElementById('flagContratto').checked : false;
-    const nIntervento = document.getElementById('nIntervento').value; 
+    const flagSopralluogo = document.getElementById('flagSopralluogo') ? document.getElementById('flagSopralluogo').checked : false;
+    const nIntervento = document.getElementById('nIntervento').value;
     const dataIntervento = document.getElementById('dataIntervento').value;
     const nomeScuola = document.getElementById('nomeScuola').value;
     const plessoEdificio = document.getElementById('plessoEdificio').value;
 
-    // 2. Logica Costo Uscita (Automatismo Contratto, Urgenza e Prosieguo)
-    if (flagContratto || flagProsieguo) {
+    // 2. Logica Costo Uscita
+    if (flagSopralluogo || flagContratto || flagProsieguo) {
         campoCostoUscita.value = "0";
         campoCostoUscita.disabled = true;
     } else {
@@ -1060,30 +1061,32 @@ function calcolaManodopera() {
         }
     }
     const costoUscitaInput = parseFloat(campoCostoUscita.value) || 0;
-    // 3. Funzione Reset (se i dati sono incompleti)
+
+    // 3. Funzione Reset se i dati sono incompleti
     function resetResults() {
         const ids = ['totaleManodopera', 'tariffaOraria', 'minutiEffettivi', 'minutiFatturabili', 'costoAggiuntivo', 'oreOltre60'];
-        ids.forEach(id => { 
+        ids.forEach(id => {
             const el = document.getElementById(id);
-            if (el) el.textContent = '---'; 
+            if (el) el.textContent = '---';
         });
-        if(document.getElementById('costoUscita')) {
-            document.getElementById('costoUscita').textContent = costoUscitaInput.toFixed(2).replace('.', ',') + ' €';
+        const elUscita = document.getElementById('costoUscita');
+        if (elUscita) {
+            elUscita.textContent = costoUscitaInput.toFixed(2).replace('.', ',') + ' €';
         }
     }
 
-    if (!oraInizioInput || !oraFineInput || isNaN(numOperai) || numOperai < 1) { 
-        resetResults(); 
-        return; 
+    if (!oraInizioInput || !oraFineInput || isNaN(numOperai) || numOperai < 1) {
+        resetResults();
+        return;
     }
 
     // 4. Calcolo Tempi
     const oraInizioMinuti = typeof parseTime === "function" ? parseTime(oraInizioInput) : 0;
     const oraFineMinuti = typeof parseTime === "function" ? parseTime(oraFineInput) : 0;
 
-    if (oraFineMinuti <= oraInizioMinuti) { 
-        resetResults(); 
-        return; 
+    if (oraFineMinuti <= oraInizioMinuti) {
+        resetResults();
+        return;
     }
 
     const durataMinutiEffettiva = oraFineMinuti - oraInizioMinuti;
@@ -1092,18 +1095,18 @@ function calcolaManodopera() {
 
     // 5. Calcolo Tariffa e Maggiorazioni
     let tariffaOraria = tariffaBaseInput;
-    const fuoriOrario = (oraInizioMinuti < 480 || oraFineMinuti > 1020); // Prima delle 08:00 o dopo le 17:00
+    const fuoriOrario = (oraInizioMinuti < 480 || oraFineMinuti > 1020);
     if (flagUrgenza || fuoriOrario) {
         tariffaOraria = tariffaBaseInput + 10;
     }
 
-    // Se è un prosieguo, si paga la manodopera dal 1° minuto (tutti i minuti fatturabili)
-    // Se è un intervento standard (1° giorno), si calcolano solo i minuti oltre i 60.
-    const minutiManodoperaDaPagare = flagContratto
+    const esentaManodopera = flagContratto || flagSopralluogo;
+    const minutiManodoperaDaPagare = esentaManodopera
         ? 0
         : (flagProsieguo ? minutiFatturabili : Math.max(0, minutiFatturabili - 60));
     const oreAggiuntiveDecimali = minutiManodoperaDaPagare / 60;
-    const costoManodoperaAggiuntiva = flagContratto ? 0 : (oreAggiuntiveDecimali * tariffaOraria);
+    const costoManodoperaAggiuntiva = esentaManodopera ? 0 : (oreAggiuntiveDecimali * tariffaOraria);
+
     // 6. Logica Materiali (€)
     const costoMaterialiElement = document.getElementById('costoMateriali');
     const costoMateriali = costoMaterialiElement ? (parseFloat(costoMaterialiElement.value) || 0) : 0;
@@ -1112,16 +1115,22 @@ function calcolaManodopera() {
     const totaleSoloManodopera = costoUscitaInput + costoManodoperaAggiuntiva;
     const totaleFinale = totaleSoloManodopera + costoMateriali;
 
-    // 8. Preparazione Testi per il Riepilogo
+    // 8. Testi Riepilogo
     const oreTotaliDecimali = minutiFatturabili / 60;
-    let testoOreDettaglio = (minutiFatturabili > 60) 
-        ? `(1 + ${oreAggiuntiveDecimali.toFixed(2).replace('.', ',')} ore)` 
+    const testoOreDettaglio = (minutiFatturabili > 60)
+        ? `(1 + ${oreAggiuntiveDecimali.toFixed(2).replace('.', ',')} ore)`
         : `(${oreTotaliDecimali.toFixed(2).replace('.', ',')} ore)`;
 
-    // 9. Aggiornamento Interfaccia (Dettaglio Calcolo)
-    const updateText = (id, text) => { if(document.getElementById(id)) document.getElementById(id).textContent = text; };
+    const updateText = (id, text) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = text;
+    };
 
-    updateText('tariffaOraria', flagContratto ? '0,00 €/ora (Contratto)' : (tariffaOraria.toFixed(2).replace('.', ',') + ' €/ora'));
+    let etichettaTariffa = tariffaOraria.toFixed(2).replace('.', ',') + ' €/ora';
+    if (flagContratto) etichettaTariffa = '0,00 €/ora (Contratto)';
+    else if (flagSopralluogo) etichettaTariffa = '0,00 €/ora (Sopralluogo)';
+
+    updateText('tariffaOraria', etichettaTariffa);
     updateText('minutiEffettivi', `${durataMinutiEffettiva} min x ${numOperai} op = ${minutiManodoperaEffettivi} min/uomo`);
     updateText('minutiFatturabili', `${minutiFatturabili} min ${testoOreDettaglio}`);
     updateText('oreOltre60', oreAggiuntiveDecimali.toFixed(2).replace('.', ','));
@@ -1129,25 +1138,26 @@ function calcolaManodopera() {
     updateText('costoAggiuntivo', costoManodoperaAggiuntiva.toFixed(2).replace('.', ',') + ' €');
     updateText('totaleManodopera', totaleFinale.toFixed(2).replace('.', ',') + ' €');
 
-    // 10. Aggiornamento Sezione Anteprima Stampa (Visualizzazione)
-    if(document.getElementById('resCostoMaterialiVisuale')) {
-        document.getElementById('resCostoMaterialiVisuale').textContent = costoMateriali.toFixed(2).replace('.', ',') + ' €';
-    }
+    // 9. Aggiornamento Riepilogo / Anteprima Stampa
+    updateText('resCostoMaterialiVisuale', costoMateriali.toFixed(2).replace('.', ',') + ' €');
     updateText('resNIntervento', nIntervento || '---');
     updateText('resData', (typeof formatDate === "function" ? formatDate(dataIntervento) : dataIntervento) || '---');
     updateText('resScuola', (nomeScuola || 'N/A') + (plessoEdificio ? ' / ' + plessoEdificio : ''));
     updateText('resOrario', `${oraInizioInput} - ${oraFineInput}`);
-    
+
     const resOperai = document.getElementById('resOperai');
-    if(resOperai) {
+    if (resOperai) {
         resOperai.innerHTML = flagUrgenza ? `${numOperai} <span class="text-red-600 font-bold">(URGENZA)</span>` : numOperai;
     }
 
-    if(document.getElementById('resDescrizione')) {
-        document.getElementById('resDescrizione').textContent = document.getElementById('descrizioneLavori').value || '---';
+    const resDescrizione = document.getElementById('resDescrizione');
+    if (resDescrizione) {
+        resDescrizione.textContent = document.getElementById('descrizioneLavori').value || '---';
     }
-    if(document.getElementById('resMateriali')) {
-        document.getElementById('resMateriali').textContent = document.getElementById('materialiUtilizzati').value || '---';
+
+    const resMateriali = document.getElementById('resMateriali');
+    if (resMateriali) {
+        resMateriali.textContent = document.getElementById('materialiUtilizzati').value || '---';
     }
 }
         async function caricaDatiServer() {
