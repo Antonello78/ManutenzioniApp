@@ -50,41 +50,58 @@
     @media print {
     /* Nasconde gli elementi che non devono finire nel PDF */
     .no-print,
-    #input-section > div:not(.border-t),
     #modalPreventivo,
     .sticky-actions,
-    button.fixed, 
-    #backToTop { 
+    button.fixed,
+    #backToTop,
+    #colonnaSinistra {
         display: none !important;
     }
-    
-    #input-section {
+
+    #input-section,
+    #grigliaInputSection {
         display: block !important;
     }
-        
+
+    #colonnaDestra {
+        display: block !important;
+        margin-top: 0 !important;
+        padding-top: 0 !important;
+        border-top: none !important;
+        width: 100% !important;
+    }
+
+    #boxTotaleIntervento {
+        display: flex !important;
+        width: 100% !important;
+        margin-top: 0.75rem !important;
+        padding: 0.75rem 1rem !important;
+    }
+
     body {
         padding: 0;
         background-color: white;
-        margin: 0; 
+        margin: 0;
     }
 
     #app {
         box-shadow: none !important;
         border: none !important;
         max-width: none !important;
-        margin: 0 !important; 
-        padding: 0.3rem !important; 
-        width: 210mm; 
-        transform: scale(0.80); 
-        transform-origin: top left; 
-        page-break-inside: avoid !important; 
+        margin: 0 !important;
+        padding: 0.3rem !important;
+        width: 210mm;
+        transform: scale(0.80);
+        transform-origin: top left;
+        page-break-inside: avoid !important;
     }
-        
+
     #unified-header {
-        display: block !important; 
+        display: block !important;
         padding-bottom: 0 !important;
         margin-bottom: 0 !important; /* Spazio azzerato */
-        border-bottom: none !important; 
+        border-bottom: none !important;
+        padding-right: 0 !important;
     }
 
     /* Toglie la riga sopra "Dati Intervento" e stringe lo spazio */
@@ -119,8 +136,8 @@
     }
 
     @page {
-        size: A4 portrait; 
-        margin: 0.5cm !important; 
+        size: A4 portrait;
+        margin: 0.5cm !important;
     }
 }
 </style>
