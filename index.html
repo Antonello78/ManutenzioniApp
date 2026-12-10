@@ -1528,9 +1528,12 @@ function caricaIntervento(id) {
         document.getElementById('flagUrgenza').checked = !!intervento.flagUrgenza;
         if (document.getElementById('flagProsieguo')) {
             document.getElementById('flagProsieguo').checked = !!intervento.flagProsieguo;
-         if (document.getElementById('flagContratto')) {
-             document.getElementById('flagContratto').checked = !!intervento.flagContratto;
-         }   
+        }
+        if (document.getElementById('flagContratto')) {
+            document.getElementById('flagContratto').checked = !!intervento.flagContratto;
+        }
+        if (document.getElementById('flagSopralluogo')) {
+            document.getElementById('flagSopralluogo').checked = !!intervento.flagSopralluogo;
         }
         
         // --- MODIFICA AGGIORNAMENTO: BLOCCO E GESTIONE PULSANTE ---
