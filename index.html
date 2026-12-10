@@ -3479,6 +3479,8 @@ async function inviaReport() {
             }
         });
     })();
+</script>
+
 <script>
     let modalitaVistaCorrente = 'desktop'; // 'desktop' (2 colonne su PC) | 'app' (1 colonna)
 
@@ -3490,20 +3492,26 @@ async function inviaReport() {
         const appEl = document.getElementById('app');
         const stickyInner = document.getElementById('stickyActionsInner');
         const grigliaEl = document.getElementById('grigliaInputSection');
+        const boxTotale = document.getElementById('boxTotaleIntervento');
         const testoBtn = document.getElementById('testoToggleVista');
         const iconaBtn = document.getElementById('iconaToggleVista');
 
         const usaDueColonne = isSchermoDesktop() && modalitaVistaCorrente === 'desktop';
 
         if (appEl) {
-            appEl.classList.toggle('lg:max-w-6xl', usaDueColonne);
+            appEl.style.maxWidth = usaDueColonne ? '94vw' : '';
         }
         if (stickyInner) {
-            stickyInner.classList.toggle('lg:max-w-6xl', usaDueColonne);
+            stickyInner.style.maxWidth = usaDueColonne ? '94vw' : '';
         }
         if (grigliaEl) {
-            grigliaEl.classList.toggle('lg:grid-cols-2', usaDueColonne);
-            grigliaEl.classList.toggle('lg:gap-8', usaDueColonne);
+            grigliaEl.style.display = usaDueColonne ? 'grid' : '';
+            grigliaEl.style.gridTemplateColumns = usaDueColonne ? 'repeat(2, minmax(0, 1fr))' : '';
+            grigliaEl.style.gap = usaDueColonne ? '2rem' : '';
+        }
+        if (boxTotale) {
+            boxTotale.style.width = usaDueColonne ? '100%' : '';
+            boxTotale.style.padding = usaDueColonne ? '1.25rem 1.75rem' : '';
         }
 
         if (testoBtn && iconaBtn) {
@@ -3527,7 +3535,6 @@ async function inviaReport() {
     }
 
     function inizializzaModalitaVista() {
-        // Su PC parte sempre in modalità desktop (2 colonne)
         modalitaVistaCorrente = 'desktop';
         applicaStatoVisivoVista();
     }
