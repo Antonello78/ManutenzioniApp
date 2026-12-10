@@ -1128,11 +1128,16 @@ function calcolaManodopera() {
         if (el) el.textContent = text;
     };
 
-    let etichettaTariffa = tariffaOraria.toFixed(2).replace('.', ',') + ' €/ora';
-    if (flagContratto) etichettaTariffa = '0,00 €/ora (Contratto)';
-    else if (flagSopralluogo) etichettaTariffa = '0,00 €/ora (Sopralluogo)';
+    const tariffaFormattata = tariffaOraria.toFixed(2).replace('.', ',') + ' €/ora';
+    let etichettaTariffaHtml = tariffaFormattata;
+    if (flagContratto) etichettaTariffaHtml = '0,00 €/ora (Contratto)';
+    else if (flagSopralluogo) etichettaTariffaHtml = '0,00 €/ora (Sopralluogo)';
+    else if (flagUrgenza) etichettaTariffaHtml = `${tariffaFormattata} <span class="text-red-600 font-bold">(URGENZA)</span>`;
+    else if (flagProsieguo) etichettaTariffaHtml = `${tariffaFormattata} (Prosieguo)`;
 
-    updateText('tariffaOraria', etichettaTariffa);
+    const elTariffa = document.getElementById('tariffaOraria');
+    if (elTariffa) elTariffa.innerHTML = etichettaTariffaHtml;
+
     updateText('minutiEffettivi', `${durataMinutiEffettiva} min x ${numOperai} op = ${minutiManodoperaEffettivi} min/uomo`);
     updateText('minutiFatturabili', `${minutiFatturabili} min ${testoOreDettaglio}`);
     updateText('oreOltre60', oreAggiuntiveDecimali.toFixed(2).replace('.', ','));
@@ -1147,10 +1152,7 @@ function calcolaManodopera() {
     updateText('resScuola', (nomeScuola || 'N/A') + (plessoEdificio ? ' / ' + plessoEdificio : ''));
     updateText('resOrario', `${oraInizioInput} - ${oraFineInput}`);
 
-    const resOperai = document.getElementById('resOperai');
-    if (resOperai) {
-        resOperai.innerHTML = flagUrgenza ? `${numOperai} <span class="text-red-600 font-bold">(URGENZA)</span>` : numOperai;
-    }
+    updateText('resOperai', numOperai);
 
     const resDescrizione = document.getElementById('resDescrizione');
     if (resDescrizione) {
