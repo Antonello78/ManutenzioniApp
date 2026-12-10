@@ -3473,7 +3473,63 @@ async function inviaReport() {
             }
         });
     })();
-</script>    
+<script>
+    let modalitaVistaCorrente = 'desktop'; // 'desktop' (2 colonne su PC) | 'app' (1 colonna)
+
+    function isSchermoDesktop() {
+        return window.innerWidth >= 1024;
+    }
+
+    function applicaStatoVisivoVista() {
+        const appEl = document.getElementById('app');
+        const stickyInner = document.getElementById('stickyActionsInner');
+        const grigliaEl = document.getElementById('grigliaInputSection');
+        const testoBtn = document.getElementById('testoToggleVista');
+        const iconaBtn = document.getElementById('iconaToggleVista');
+
+        const usaDueColonne = isSchermoDesktop() && modalitaVistaCorrente === 'desktop';
+
+        if (appEl) {
+            appEl.classList.toggle('lg:max-w-6xl', usaDueColonne);
+        }
+        if (stickyInner) {
+            stickyInner.classList.toggle('lg:max-w-6xl', usaDueColonne);
+        }
+        if (grigliaEl) {
+            grigliaEl.classList.toggle('lg:grid-cols-2', usaDueColonne);
+            grigliaEl.classList.toggle('lg:gap-8', usaDueColonne);
+        }
+
+        if (testoBtn && iconaBtn) {
+            if (modalitaVistaCorrente === 'desktop') {
+                iconaBtn.textContent = '📱';
+                testoBtn.textContent = 'Modalità App';
+            } else {
+                iconaBtn.textContent = '🖥️';
+                testoBtn.textContent = 'Modalità Desktop';
+            }
+        }
+    }
+
+    function impostaModalitaVista(nuovaModalita) {
+        modalitaVistaCorrente = (nuovaModalita === 'app') ? 'app' : 'desktop';
+        applicaStatoVisivoVista();
+    }
+
+    function toggleModalitaVista() {
+        impostaModalitaVista(modalitaVistaCorrente === 'desktop' ? 'app' : 'desktop');
+    }
+
+    function inizializzaModalitaVista() {
+        // Su PC parte sempre in modalità desktop (2 colonne)
+        modalitaVistaCorrente = 'desktop';
+        applicaStatoVisivoVista();
+    }
+
+    window.addEventListener('resize', function() {
+        applicaStatoVisivoVista();
+    });
+</script>
 </body>
 </html>
 
