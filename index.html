@@ -2422,6 +2422,7 @@ async function inviaReport() {
             const dataOggi = new Date().toLocaleDateString('it-IT');
             const elData = document.getElementById('dataStampa');
             if (elData) elData.textContent = dataOggi;
+            if (typeof inizializzaModalitaVista === 'function') inizializzaModalitaVista();
 
             aggiornaBadgeChiamateIniziale();
 
